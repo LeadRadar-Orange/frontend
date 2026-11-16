@@ -1,0 +1,19 @@
+# Keep the build context small and free of secrets (.npmrc holds a registry token).
+.git
+.github
+.vscode
+.idea
+.DS_Store
+node_modules
+dist
+dist-ssr
+coverage
+*.log
+.npmrc
+.env
+.env.*.local
+*.local
+Dockerfile
+.dockerignore
+compose.yaml
+Makefile

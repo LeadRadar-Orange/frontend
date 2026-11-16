@@ -1,0 +1,39 @@
+# Settings come from the shell or a .env file next to this one (see .env.example).
+services:
+  web:
+    build:
+      context: .
+      target: runtime
+      args:
+        VITE_MODE: ${VITE_MODE:-production}
+        VITE_ORG_NAME: ${VITE_ORG_NAME:-}
+    image: leadradar-frontend:${IMAGE_TAG:-local}
+    init: true
+    ports:
+      # Loopback only: on the server the host's Caddy is the way in.
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    environment:
+      API_PROXY_TARGET: ${API_PROXY_TARGET:-https://api.leadradar.business}
+    extra_hosts:
+      # Lets API_PROXY_TARGET=http://host.docker.internal:8000 reach a backend on the host on Linux too.
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  dev:
+    profiles: [dev]
+    build:
+      context: .
+      target: dev
+    image: leadradar-frontend:dev
+    init: true
+    ports:
+      - "127.0.0.1:${DEV_PORT:-5173}:5173"
+    environment:
+      API_PROXY_TARGET: ${API_PROXY_TARGET:-https://api.leadradar.business}
+      VITE_ORG_NAME: ${VITE_ORG_NAME:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - .:/app
+      # The container's own Linux node_modules, not the host's macOS one.
+      - /app/node_modules

@@ -1,0 +1,7 @@
+node_modules/
+coverage/
+dist/
+package-lock.json
+openapi.json
+src/api/generated/
+public/mockServiceWorker.js
