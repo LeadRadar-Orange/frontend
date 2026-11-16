@@ -4,9 +4,9 @@
 > администратора (услуги, вопросы, ICP, правила, скоринг, аккаунты, автопоиск).
 > **Владельцы:** F1 — сторона продаж (shell, auth, Prospects, Company, Runs) · F2 — сторона администратора
 > (Settings, Accounts, Discovery, Quality)
-> **Потребляет:** REST и SSE `core` через клиент, сгенерированный из OpenAPI ([core/SPEC.md](https://github.com/MacLovins/backend/blob/main/core/SPEC.md) §1.4.1)
-> **Связано:** [ARCHITECTURE.md](https://github.com/MacLovins/backend/blob/main/ARCHITECTURE.md) §3.1 (экраны конвейера), §4.5 (потоки), §4.12 (демо)
-> **Репозитории:** этот — `MacLovins/frontend`; бэкенд и общая архитектура — `MacLovins/backend`. Клонируйте оба рядом
+> **Потребляет:** REST и SSE `core` через клиент, сгенерированный из OpenAPI ([core/SPEC.md](https://github.com/LeadRadar-Orange/backend/blob/main/core/SPEC.md) §1.4.1)
+> **Связано:** [ARCHITECTURE.md](https://github.com/LeadRadar-Orange/backend/blob/main/ARCHITECTURE.md) §3.1 (экраны конвейера), §4.5 (потоки), §4.12 (демо)
+> **Репозитории:** этот — `LeadRadar-Orange/frontend`; бэкенд и общая архитектура — `LeadRadar-Orange/backend`. Клонируйте оба рядом
 > (`LeadRadar/backend`, `LeadRadar/frontend`), тогда агенту доступен `@../backend/ARCHITECTURE.md`.
 > **Закрывает:** K4, K2 (UI настроек), K1 (прозрачность и фидбек) · S1–S5, S10, S17, S19 · A1, A3, A4
 
@@ -65,7 +65,7 @@
 ### 1.4 Входы и выходы
 
 - **Вход:** `openapi.json` (снимок из core, копия из репо backend) → `src/api/generated/*`. Эндпоинты и схемы —
-  [core/SPEC.md](https://github.com/MacLovins/backend/blob/main/core/SPEC.md) §1.4.1.
+  [core/SPEC.md](https://github.com/LeadRadar-Orange/backend/blob/main/core/SPEC.md) §1.4.1.
 - **SSE:** `POST /api/v1/runs/{id}/events` (fetch + `eventsource-parser`), события `run.progress`, `company.stage`,
   `company.done`, `run.finished`. При переподключении передаём `Last-Event-ID`.
 - **Auth:** cookie `lr_session` (httpOnly) ставит бэкенд. Фронт токен не видит. Текущий пользователь — `GET /auth/me`.
@@ -84,7 +84,7 @@
 ### 1.6 Структура папки (bulletproof-react, P10)
 
 ```
-frontend/ (корень репо MacLovins/frontend)
+frontend/ (корень репо LeadRadar-Orange/frontend)
 ├── SPEC.md · package.json · package-lock.json · vite.config.ts · tsconfig*.json · eslint.config.js · components.json
 ├── orval.config.ts · openapi.json (копия из backend) · Dockerfile   # Dockerfile: npm run build → статика для Caddy
 ├── .github/workflows/ci.yml

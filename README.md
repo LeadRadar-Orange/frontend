@@ -2,7 +2,7 @@
 
 Sales dashboard for LeadRadar: ranked leads with the evidence behind every score, live analysis runs, and the admin
 configuration (services, signal questions, ideal customer profile, rules, scoring). Product spec: [SPEC.md](SPEC.md).
-Backend, API and architecture: [MacLovins/backend](https://github.com/MacLovins/backend).
+Backend, API and architecture: [LeadRadar-Orange/backend](https://github.com/LeadRadar-Orange/backend).
 
 ## Pages
 
@@ -51,7 +51,7 @@ Demo accounts in mock mode (the backend's `lr seed` creates the same ones): `adm
 `sales@leadradar.ai` / `sales12345!`.
 
 `npm run dev` proxies `/api` to `https://api.leadradar.business`. To use another backend, e.g. a local
-`docker compose up` of MacLovins/backend, create `.env.development.local`:
+`docker compose up` of LeadRadar-Orange/backend, create `.env.development.local`:
 
 ```bash
 API_PROXY_TARGET=http://localhost:8000
@@ -104,7 +104,7 @@ CI runs the same, plus a check that the committed API client matches `openapi.js
 
 The client is generated, never hand-written:
 
-1. `npm run sync:api` copies `openapi.json` from a clone of MacLovins/backend next to this repo (`../backend`, or pass
+1. `npm run sync:api` copies `openapi.json` from a clone of LeadRadar-Orange/backend next to this repo (`../backend`, or pass
    a path: `npm run sync:api -- <dir>`).
 2. `npm run gen:api` runs Orval: typed TanStack Query hooks and models in `src/api/generated`.
 

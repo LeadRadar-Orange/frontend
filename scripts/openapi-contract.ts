@@ -4,7 +4,7 @@
  * FastAPI types many fields as `dict` / `str`, so the snapshot has untyped objects and plain strings
  * where the code uses enums and fixed shapes. `openapi.json` stays a verbatim copy of the backend file;
  * these patches run in memory during `npm run gen:api`. Every patch cites the backend code it mirrors
- * (paths relative to MacLovins/backend).
+ * (paths relative to LeadRadar-Orange/backend).
  */
 
 type Schema = Record<string, unknown>
