@@ -28,14 +28,12 @@ export function ProspectsPage() {
     )
   }
 
-  const serviceName = service?.name ?? ""
-  return isMatrix ? (
-    <MatrixView
+  const View = isMatrix ? MatrixView : ListView
+  return (
+    <View
       key={serviceId}
       serviceId={serviceId}
-      serviceName={serviceName}
+      serviceName={service?.name ?? ""}
     />
-  ) : (
-    <ListView key={serviceId} serviceId={serviceId} serviceName={serviceName} />
   )
 }

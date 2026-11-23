@@ -30,8 +30,6 @@ export const sortFieldLabels: Record<SortField, string> = {
   signals_count: "signal count",
 }
 
-const withinOptions: AnalyzedWithin[] = ["today", "week"]
-
 /** "From analysis": one run (`?run=`), the last N runs (`?runs=N`) or a time window (`?within=`). */
 export type FromAnalysis =
   | { kind: "none" }
@@ -50,27 +48,28 @@ export type ProspectFilters = Omit<LeadSearch, "serviceId"> & {
   page: number
 }
 
+function readAnalysis(params: URLSearchParams): FromAnalysis {
+  const runId = params.get("run")
+  if (runId) return { kind: "run", runId }
+  const count = Number(params.get("runs"))
+  if (Number.isInteger(count) && count >= 1)
+    return { kind: "last", count: Math.min(count, MAX_LAST_ANALYSES) }
+  const within = params.get("within")
+  if (within === "today" || within === "week") return { kind: "within", within }
+  return { kind: "none" }
+}
+
 export function readFilters(params: URLSearchParams): ProspectFilters {
   const { serviceId: _service, ...search } = readSearch(params)
   const sort = params.get("sort")
   const min = Number(params.get("min"))
   const page = Number(params.get("page"))
-  const run = params.get("run")
-  const runs = Number(params.get("runs"))
-  const within = params.get("within")
-  const from: FromAnalysis = run
-    ? { kind: "run", runId: run }
-    : Number.isInteger(runs) && runs >= 1
-      ? { kind: "last", count: Math.min(MAX_LAST_ANALYSES, runs) }
-      : withinOptions.find((item) => item === within)
-        ? { kind: "within", within: within as AnalyzedWithin }
-        : { kind: "none" }
   return {
     ...search,
     minPriority: Number.isFinite(min)
       ? Math.min(100, Math.max(0, Math.round(min / 5) * 5))
       : 0,
-    from,
+    from: readAnalysis(params),
     sort: sortOptions.find((item) => item === sort) ?? DEFAULT_SORT,
     page: Number.isInteger(page) && page > 1 ? page : 1,
   }
@@ -105,38 +104,40 @@ export function leadFilterParams(
   filters: ProspectFilters,
   lastRunIds: string[] = []
 ): Omit<ListLeadsParams, "page" | "page_size"> {
-  const q = filters.q.trim()
-  const { from } = filters
-  return {
+  const params: Omit<ListLeadsParams, "page" | "page_size"> = {
     service_id: serviceId,
-    ...(filters.tier ? { tier: [filters.tier] } : {}),
-    ...(filters.countries.length ? { country: filters.countries } : {}),
-    ...(filters.industries.length ? { industry: filters.industries } : {}),
-    ...(filters.onlyNew ? { has_new: true } : {}),
-    ...(filters.trends.length ? { trend: filters.trends } : {}),
-    ...(filters.temperature ? { trend_min_strength: filters.temperature } : {}),
-    ...(filters.watched ? { watched: true } : {}),
-    // Disqualified leads all score priority 0, so a floor would hide every one of them.
-    ...(filters.minPriority && filters.tier !== "disqualified"
-      ? { min_priority: filters.minPriority }
-      : {}),
-    ...(q ? { q } : {}),
-    ...(from.kind === "run" ? { run_id: from.runId } : {}),
-    ...(from.kind === "last"
-      ? { run_ids: lastRunIds.slice(0, from.count) }
-      : {}),
-    ...(from.kind === "within" ? { analyzed_within: from.within } : {}),
-    sort: filters.sort,
   }
+  const q = filters.q.trim()
+  if (filters.tier) params.tier = [filters.tier]
+  if (filters.countries.length) params.country = filters.countries
+  if (filters.industries.length) params.industry = filters.industries
+  if (filters.onlyNew) params.has_new = true
+  if (filters.trends.length) params.trend = filters.trends
+  if (filters.temperature) params.trend_min_strength = filters.temperature
+  if (filters.watched) params.watched = true
+  if (filters.minPriority && filters.tier !== "disqualified")
+    params.min_priority = filters.minPriority
+
+  if (q) params.q = q
+  const { from } = filters
+  if (from.kind === "run") params.run_id = from.runId
+  if (from.kind === "last") params.run_ids = lastRunIds.slice(0, from.count)
+  if (from.kind === "within") params.analyzed_within = from.within
+  params.sort = filters.sort
+  return params
 }
 
 /** Rows whose analysis is still running come first, whatever the sort. */
 export function analyzingFirst<T extends Pick<LeadRow, "analysis_status">>(
   rows: T[]
 ): T[] {
-  return [...rows].sort(
-    (a, b) => Number(isAnalyzing(b)) - Number(isAnalyzing(a))
-  )
+  const analyzing: T[] = []
+  const remaining: T[] = []
+  for (const row of rows) {
+    if (isAnalyzing(row)) analyzing.push(row)
+    else remaining.push(row)
+  }
+  return analyzing.concat(remaining)
 }
 
 /** How often to refetch: every 5 s while any row is still being analyzed, otherwise not at all. */
