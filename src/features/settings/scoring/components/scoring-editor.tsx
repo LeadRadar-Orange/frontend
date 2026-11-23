@@ -35,6 +35,10 @@ export function ScoringEditor({
   const editor = useScoringDraft(saved)
   const saving = useSaveProfile(serviceId)
   const version = profile?.version ?? null
+  const canSave =
+    editor.dirty && editor.invalidHalfLives.length === 0 && !saving.isPending
+  const save = () =>
+    saving.mutate({ id: serviceId, data: { params: editor.draft } })
   const cardProps = { editor, disabled: saving.isPending }
 
   return (
@@ -51,14 +55,7 @@ export function ScoringEditor({
             >
               {copy.reset(version)}
             </Button>
-            <Button
-              disabled={
-                !editor.dirty ||
-                editor.invalidHalfLives.length > 0 ||
-                saving.isPending
-              }
-              onClick={() => saving.save(editor.draft)}
-            >
+            <Button disabled={!canSave} onClick={save}>
               {saving.isPending ? (
                 <>
                   <Spinner />

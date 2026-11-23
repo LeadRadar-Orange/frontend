@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react"
 
 import type { ScoringParams } from "@/api/generated/model"
 import {
+  editHalfLife,
   HALF_LIFE_KEYS,
   type HalfLifeKey,
   parseHalfLife,
@@ -75,26 +76,19 @@ export function useScoringDraft(saved: ScoringParams) {
   const setHalfLife = useCallback(
     (key: HalfLifeKey, value: string) => {
       setText((current) => ({ ...current, [key]: value }))
-      if (value === savedText[key]) {
-        // Back to exactly what is stored, including a key the stored params leave out.
-        setDraft((current) => {
-          const halfLives = { ...current.half_life_days }
-          const stored = saved.half_life_days[key]
-          if (stored === undefined) Reflect.deleteProperty(halfLives, key)
-          else halfLives[key] = stored
-          return { ...current, half_life_days: halfLives }
-        })
-        return
-      }
-      const days = parseHalfLife(value)
-      if (days !== null) {
-        setDraft((current) => ({
-          ...current,
-          half_life_days: { ...current.half_life_days, [key]: days },
-        }))
-      }
+      setDraft((current) => {
+        const days = editHalfLife(
+          current.half_life_days,
+          saved.half_life_days,
+          key,
+          value
+        )
+        return days === current.half_life_days
+          ? current
+          : { ...current, half_life_days: days }
+      })
     },
-    [saved, savedText]
+    [saved]
   )
 
   /** Blur or Enter: a valid entry is shown the way it is stored ("045" → "45"). */

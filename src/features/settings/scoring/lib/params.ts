@@ -67,6 +67,25 @@ export function parseHalfLife(text: string): number | null {
   return days >= HALF_LIFE_MIN && days <= HALF_LIFE_MAX ? days : null
 }
 
+/** Keep the last valid preview while the text is invalid. Restoring a blank saved
+ * field must also restore whether this profile omitted the key or stored null. */
+export function editHalfLife(
+  current: ScoringParams["half_life_days"],
+  saved: ScoringParams["half_life_days"],
+  key: HalfLifeKey,
+  text: string
+) {
+  const stored = saved[key]
+  const restored = text === String(stored ?? "")
+  const value = restored ? stored : parseHalfLife(text)
+  if (!restored && value === null) return current
+
+  const next = { ...current }
+  if (value === undefined) delete next[key]
+  else next[key] = value
+  return next
+}
+
 export function round1(value: number) {
   return Math.round(value * 10) / 10
 }

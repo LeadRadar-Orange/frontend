@@ -108,8 +108,8 @@ export function diffQuestion(
   values: QuestionFormValues
 ): SignalQuestionUpdate {
   const patch: SignalQuestionUpdate = {}
-  const text = values.text.trim()
-  if (text !== question.text) patch.text = text
+  const fields = toCreateBody(values)
+  if (fields.text !== question.text) patch.text = fields.text
   if (values.category !== question.category) patch.category = values.category
   if (values.polarity !== question.polarity) patch.polarity = values.polarity
   if (values.weight !== question.weight) patch.weight = values.weight
@@ -121,7 +121,7 @@ export function diffQuestion(
     patch.job_titles = values.job_titles
   if (!sameList(values.negative_terms, question.negative_terms))
     patch.negative_terms = values.negative_terms
-  const temperature = temperatureBody(values.temperature)
+  const temperature = fields.temperature
   if (
     JSON.stringify(temperature) !== JSON.stringify(question.temperature ?? null)
   )

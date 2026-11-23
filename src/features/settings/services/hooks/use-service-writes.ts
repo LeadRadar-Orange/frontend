@@ -14,11 +14,13 @@ const listKey = getListServicesQueryKey()
 
 /** Puts a saved service into the cached list (the sidebar switcher reads the same key), then refetches. */
 export function storeService(queryClient: QueryClient, service: ServiceOut) {
-  queryClient.setQueryData<ServiceOut[]>(listKey, (list) =>
-    list?.some((item) => item.id === service.id)
-      ? list.map((item) => (item.id === service.id ? service : item))
-      : [...(list ?? []), service]
-  )
+  queryClient.setQueryData<ServiceOut[]>(listKey, (list = []) => {
+    const index = list.findIndex((item) => item.id === service.id)
+    if (index === -1) return [...list, service]
+    const updated = [...list]
+    updated[index] = service
+    return updated
+  })
   queryClient.setQueryData(getGetServiceQueryKey(service.id), service)
   return queryClient.invalidateQueries({ queryKey: listKey })
 }
