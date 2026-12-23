@@ -4,10 +4,28 @@ import { AppShell } from "@/app/app-shell"
 import { NotFoundPage } from "@/app/not-found-page"
 import { movedRoutes } from "@/app/moved-routes"
 import { Moved } from "@/app/redirects"
+import { RootGate } from "@/app/root-gate"
 import { RequireAdmin, RequireAuth } from "@/features/auth/guards"
+import { HomePage } from "@/features/home/home-page"
+import { LandingPage } from "@/features/landing/landing-page"
 
 /** Every route of the app; `router` mounts them on the browser history, tests on a memory one. */
 export const routes: RouteObject[] = [
+  {
+    path: "/",
+    element: <RootGate />,
+    children: [
+      // Home: how LeadRadar works, in four steps (rendered inside AppShell when signed in)
+      {
+        index: true,
+        element: <HomePage />,
+      },
+    ],
+  },
+  {
+    path: "/landing",
+    element: <LandingPage />,
+  },
   {
     path: "/login",
     lazy: {
@@ -35,14 +53,6 @@ export const routes: RouteObject[] = [
       {
         element: <AppShell />,
         children: [
-          // Home: how LeadRadar works, in four steps
-          {
-            index: true,
-            lazy: {
-              Component: async () =>
-                (await import("@/features/home/home-page")).HomePage,
-            },
-          },
           // Leads: the ranked list for the selected service (features/prospects)
           {
             path: "leads",
