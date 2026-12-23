@@ -69,12 +69,15 @@ export function LoginPage() {
       </div>
       <ThemeToggle className="absolute top-5 right-8 z-20 text-[#000000] hover:bg-black/5 dark:text-[#ffffff] dark:hover:bg-white/10" />
       <header className="absolute top-10 left-1/2 z-10 -translate-x-1/2">
-        <div className="flex items-center gap-3">
+        <Link
+          to="/"
+          className="flex items-center gap-3 text-inherit hover:text-inherit"
+        >
           <BrandMark size={40} />
           <span className="text-[22px] font-bold tracking-[-0.01em]">
             LeadRadar
           </span>
-        </div>
+        </Link>
       </header>
 
       <main className="relative z-10 flex w-full max-w-[440px] flex-col items-center rounded-3xl border border-white/70 bg-white/55 px-8 py-8 shadow-[0_12px_48px_rgb(255_121_0/0.12)] backdrop-blur-2xl dark:border-white/15 dark:bg-black/45 dark:shadow-[0_12px_48px_rgb(0_0_0/0.35)]">
@@ -88,7 +91,7 @@ export function LoginPage() {
               Sign in
             </h1>
             <p className="m-0 text-sm text-muted-foreground">
-              Use the account your admin created for you.
+              Sign in to your team’s workspace.
             </p>
           </div>
 
@@ -130,17 +133,21 @@ export function LoginPage() {
           <Button type="submit" disabled={login.isPending}>
             {login.isPending ? "Signing in…" : "Sign in"}
           </Button>
-
-          {import.meta.env.VITE_MOCK === "true" ? (
-            <p className="m-0 text-xs leading-normal text-muted-foreground">
-              Demo mode. Admin: admin@leadradar.ai / admin12345! · Sales:
-              sales@leadradar.ai / sales12345!
-            </p>
-          ) : null}
         </form>
-        <Link to="/about" className="mt-8 text-sm font-semibold text-inherit">
-          How LeadRadar works →
-        </Link>
+        <div className="mt-7 flex flex-col items-center gap-2.5 text-center text-sm">
+          <p className="m-0 text-muted-foreground">
+            New to LeadRadar?{" "}
+            <Link
+              to="/?contact=1"
+              className="font-semibold text-foreground underline underline-offset-4 hover:text-foreground"
+            >
+              Get in touch with us →
+            </Link>
+          </p>
+          <Link to="/about" className="font-semibold text-inherit">
+            How LeadRadar works →
+          </Link>
+        </div>
       </main>
     </div>
   )
