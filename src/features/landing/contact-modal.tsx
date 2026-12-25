@@ -25,10 +25,10 @@ export function ContactModal({
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop className="fixed inset-0 isolate z-50 bg-black/35 backdrop-blur-[2px] duration-150 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
-        <DialogPrimitive.Popup className="landing-surface fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[min(520px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto rounded-[24px] border border-[#e6e5e0] bg-[#ffffff] p-7 text-[#0a0a0a] shadow-[0_28px_90px_rgba(0,0,0,0.22)] duration-150 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
+        <DialogPrimitive.Popup className="landing-surface fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-1.25rem)] w-[min(520px,calc(100vw-1.25rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-[20px] border border-[#e6e5e0] bg-[#ffffff] p-5 text-[#0a0a0a] shadow-[0_28px_90px_rgba(0,0,0,0.22)] duration-150 outline-none sm:max-h-[calc(100dvh-2rem)] sm:w-[min(520px,calc(100vw-2rem))] sm:gap-5 sm:rounded-[24px] sm:p-7 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
           <div className="flex items-start justify-between gap-4">
             <div className="flex flex-col gap-1.5">
-              <DialogPrimitive.Title className="m-0 font-editorial text-[32px] leading-[1.08] font-normal tracking-[-0.025em] text-[#0a0a0a]">
+              <DialogPrimitive.Title className="m-0 font-editorial text-[26px] leading-[1.08] font-normal tracking-[-0.025em] text-[#0a0a0a] sm:text-[32px]">
                 {t.title}
               </DialogPrimitive.Title>
               <DialogPrimitive.Description className="m-0 text-[14px] leading-[1.5] text-[#595959]">
@@ -45,7 +45,7 @@ export function ContactModal({
 
           <RegistrationForm idPrefix="contact-signup" locale={locale} />
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#ecebe6] pt-4 text-[12.5px] text-[#737373]">
+          <div className="flex flex-col items-start gap-2.5 border-t border-[#ecebe6] pt-4 text-[12.5px] text-[#737373] sm:flex-row sm:items-center sm:justify-between">
             <button
               type="button"
               onClick={() => {
