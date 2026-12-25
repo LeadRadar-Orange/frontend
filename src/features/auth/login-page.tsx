@@ -63,12 +63,12 @@ export function LoginPage() {
   const submit = form.handleSubmit((values) => login.mutate({ data: values }))
 
   return (
-    <div className="relative grid min-h-svh place-items-center overflow-hidden bg-[#ffffff] px-6 text-[#000000] dark:bg-[#000000] dark:text-[#ffffff]">
+    <div className="relative flex min-h-svh flex-col items-center justify-center gap-6 overflow-hidden bg-[#ffffff] px-4 py-10 text-[#000000] sm:px-6 dark:bg-[#000000] dark:text-[#ffffff]">
       <div className="login-backdrop" aria-hidden="true">
         <span className="login-gradient" />
       </div>
-      <ThemeToggle className="absolute top-5 right-8 z-20 text-[#000000] hover:bg-black/5 dark:text-[#ffffff] dark:hover:bg-white/10" />
-      <header className="absolute top-10 left-1/2 z-10 -translate-x-1/2">
+      <ThemeToggle className="absolute top-4 right-4 z-20 text-[#000000] hover:bg-black/5 sm:top-5 sm:right-8 dark:text-[#ffffff] dark:hover:bg-white/10" />
+      <header className="relative z-10 sm:absolute sm:top-10 sm:left-1/2 sm:-translate-x-1/2">
         <Link
           to="/"
           className="flex items-center gap-3 text-inherit hover:text-inherit"
@@ -80,7 +80,7 @@ export function LoginPage() {
         </Link>
       </header>
 
-      <main className="relative z-10 flex w-full max-w-[440px] flex-col items-center rounded-3xl border border-white/70 bg-white/55 px-8 py-8 shadow-[0_12px_48px_rgb(255_121_0/0.12)] backdrop-blur-2xl dark:border-white/15 dark:bg-black/45 dark:shadow-[0_12px_48px_rgb(0_0_0/0.35)]">
+      <main className="relative z-10 flex w-full max-w-[440px] flex-col items-center rounded-2xl border border-white/70 bg-white/55 px-5 py-6 shadow-[0_12px_48px_rgb(255_121_0/0.12)] backdrop-blur-2xl sm:rounded-3xl sm:px-8 sm:py-8 dark:border-white/15 dark:bg-black/45 dark:shadow-[0_12px_48px_rgb(0_0_0/0.35)]">
         <form
           noValidate
           onSubmit={submit}

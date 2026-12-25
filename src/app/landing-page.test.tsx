@@ -259,4 +259,39 @@ describe("LeadRadar landing page", () => {
       within(dialog).getByRole("heading", { name: "Get in touch with us" })
     ).toBeInTheDocument()
   })
+
+  it("opens the mobile navigation drawer and launches the contact modal", async () => {
+    const user = userEvent.setup()
+    mount("/")
+
+    const openBtn = await screen.findByRole("button", { name: "Open menu" })
+    await user.click(openBtn)
+
+    expect(
+      screen.getByRole("button", { name: "Close menu" })
+    ).toBeInTheDocument()
+    const drawer = screen
+      .getByRole("button", { name: "Close menu" })
+      .closest("header")!
+    expect(
+      within(drawer).getAllByRole("link", { name: "Product" }).length
+    ).toBeGreaterThanOrEqual(2)
+    expect(
+      within(drawer).getAllByRole("link", { name: "How it works" }).length
+    ).toBeGreaterThanOrEqual(2)
+    expect(
+      within(drawer).getAllByRole("link", { name: "Sign in" }).length
+    ).toBeGreaterThanOrEqual(2)
+
+    const drawerCtas = within(drawer).getAllByRole("button", {
+      name: "Get in touch with us",
+    })
+    await user.click(drawerCtas[drawerCtas.length - 1])
+
+    const dialog = await screen.findByRole("dialog")
+    expect(dialog).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Open menu", hidden: true })
+    ).toHaveAttribute("aria-expanded", "false")
+  })
 })

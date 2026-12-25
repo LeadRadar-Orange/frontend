@@ -11,7 +11,7 @@ export function HeroWave() {
       <svg
         viewBox="0 0 1440 300"
         preserveAspectRatio="xMidYMid slice"
-        className="block h-[170px] w-full sm:h-[240px] lg:h-[290px]"
+        className="block h-[135px] w-full sm:h-[230px] lg:h-[290px]"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
