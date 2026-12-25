@@ -114,11 +114,13 @@ export function DemoModal({
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop className="fixed inset-0 isolate z-50 bg-black/35 backdrop-blur-[2px] duration-150 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
-        <DialogPrimitive.Popup className="landing-surface fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-1.5rem)] w-[min(1560px,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-[20px] border border-[#e6e5e0] bg-[#ffffff] text-[#0a0a0a] shadow-[0_28px_90px_rgba(0,0,0,0.22)] duration-150 outline-none sm:max-h-[calc(100dvh-2.5rem)] sm:w-[min(1560px,calc(100vw-2.5rem))] sm:rounded-[24px] lg:h-[min(92dvh,920px)] lg:overflow-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
+        <DialogPrimitive.Popup className="landing-surface fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-1rem)] w-[min(1560px,calc(100vw-1rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-[18px] border border-[#e6e5e0] bg-[#ffffff] text-[#0a0a0a] shadow-[0_28px_90px_rgba(0,0,0,0.22)] duration-150 outline-none sm:max-h-[calc(100dvh-2.5rem)] sm:w-[min(1560px,calc(100vw-2.5rem))] sm:rounded-[24px] lg:h-[min(92dvh,920px)] lg:overflow-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
           {/* Top modal bar */}
-          <div className="flex shrink-0 items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-4">
-            <div className="flex items-center gap-2 text-[#737373]">
-              <span className="text-[13px]">{t.poweredBy}</span>
+          <div className="flex shrink-0 items-center justify-between gap-2 px-3.5 py-3 sm:gap-4 sm:px-6 sm:py-4">
+            <div className="flex min-w-0 items-center gap-2 text-[#737373]">
+              <span className="hidden text-[13px] sm:inline">
+                {t.poweredBy}
+              </span>
               <svg
                 width="16"
                 height="16"
@@ -129,18 +131,23 @@ export function DemoModal({
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
+                className="shrink-0"
               >
                 <circle cx="12" cy="12" r="9" />
                 <circle cx="12" cy="12" r="4.5" />
                 <path d="M12 12 18 6" />
               </svg>
-              <span className="font-editorial text-[17px] leading-none font-medium text-[#222222]">
+              <span className="truncate font-editorial text-[16px] leading-none font-medium text-[#222222] sm:text-[17px]">
                 LeadRadar
               </span>
             </div>
 
-            <div className="flex items-center gap-2.5">
-              <LanguageSwitcher locale={locale} onChange={onLocaleChange} />
+            <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+              <LanguageSwitcher
+                locale={locale}
+                onChange={onLocaleChange}
+                compact
+              />
               <DialogPrimitive.Close
                 aria-label={t.close}
                 className="grid size-8 place-items-center rounded-full text-[#525252] transition hover:bg-[#f2f1ed] hover:text-[#0a0a0a]"
@@ -151,9 +158,9 @@ export function DemoModal({
           </div>
 
           {/* Two-column body (~70/30 split matching reference modal) */}
-          <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 px-4 pb-5 sm:px-6 sm:pb-6 lg:grid-cols-[minmax(0,1fr)_370px] lg:gap-7 xl:grid-cols-[minmax(0,1fr)_410px]">
+          <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 px-3.5 pb-4 sm:gap-5 sm:px-6 sm:pb-6 lg:grid-cols-[minmax(0,1fr)_370px] lg:gap-7 xl:grid-cols-[minmax(0,1fr)_410px]">
             {/* Left pane: soft grey stage with centered 16:9 <video src="/brag.mp4"> */}
-            <div className="flex min-h-0 flex-col rounded-[18px] bg-[#e9eaee] p-3 sm:p-5 lg:p-7">
+            <div className="flex min-h-0 flex-col rounded-[14px] bg-[#e9eaee] p-2.5 sm:rounded-[18px] sm:p-5 lg:p-7">
               <div className="flex min-h-0 flex-1 items-center justify-center">
                 <div className="relative aspect-video max-h-full w-full overflow-hidden rounded-[14px] bg-[#ffffff] shadow-[0_14px_40px_rgba(0,0,0,0.08)] lg:max-w-[calc((min(92dvh,920px)-180px)*16/9)]">
                   {!videoError ? (
@@ -276,7 +283,7 @@ export function DemoModal({
               </div>
 
               {/* Bottom floating playback/audio icon pills matching reference modal */}
-              <div className="mt-4 flex shrink-0 items-center justify-center gap-3">
+              <div className="mt-2.5 flex shrink-0 items-center justify-center gap-3 sm:mt-4">
                 <button
                   type="button"
                   onClick={handleTogglePlay}
@@ -309,9 +316,9 @@ export function DemoModal({
             </div>
 
             {/* Right pane: heading, team presence indicator, and inline registration form */}
-            <div className="flex min-h-0 flex-col justify-center gap-4 overflow-y-auto px-1 py-1 sm:px-2 lg:pr-2">
+            <div className="flex min-h-0 flex-col justify-center gap-3.5 overflow-y-auto px-1 py-1 sm:gap-4 sm:px-2 lg:pr-2">
               <div className="flex flex-col gap-1.5">
-                <DialogPrimitive.Title className="m-0 text-[24px] leading-[1.15] font-semibold tracking-[-0.025em] text-[#0a0a0a]">
+                <DialogPrimitive.Title className="m-0 text-[21px] leading-[1.15] font-semibold tracking-[-0.025em] text-[#0a0a0a] sm:text-[24px]">
                   {t.title}
                 </DialogPrimitive.Title>
                 <DialogPrimitive.Description className="m-0 text-[13.5px] leading-[1.5] text-[#595959]">

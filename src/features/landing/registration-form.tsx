@@ -20,7 +20,7 @@ type Values = {
 }
 
 const inputClass =
-  "h-11 w-full rounded-xl border border-[#dcdbd6] bg-[#ffffff] px-3.5 text-[14px] text-[#0a0a0a] outline-none transition placeholder:text-[#9a9a95] focus:border-[#0a0a0a] focus:ring-2 focus:ring-[#0a0a0a]/10 aria-invalid:border-[#cd3c14]"
+  "h-11 w-full rounded-xl border border-[#dcdbd6] bg-[#ffffff] px-3.5 text-[16px] text-[#0a0a0a] outline-none transition placeholder:text-[#9a9a95] focus:border-[#0a0a0a] focus:ring-2 focus:ring-[#0a0a0a]/10 aria-invalid:border-[#cd3c14] sm:text-[14px]"
 
 const labelClass = "text-[13px] font-medium text-[#222222]"
 

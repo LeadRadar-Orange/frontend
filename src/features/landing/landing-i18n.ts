@@ -60,6 +60,8 @@ export type LandingCopy = {
     signIn: string
     getInTouch: string
     languageLabel: string
+    openMenu: string
+    closeMenu: string
   }
   hero: {
     headlineLine1: string
@@ -156,6 +158,8 @@ export const LANDING_COPY: Record<LandingLocale, LandingCopy> = {
       signIn: "Sign in",
       getInTouch: "Get in touch with us",
       languageLabel: "Language",
+      openMenu: "Open menu",
+      closeMenu: "Close menu",
     },
     hero: {
       headlineLine1: "Know every account",
@@ -380,6 +384,8 @@ export const LANDING_COPY: Record<LandingLocale, LandingCopy> = {
       signIn: "Autentificare",
       getInTouch: "Contactează-ne",
       languageLabel: "Limbă",
+      openMenu: "Deschide meniul",
+      closeMenu: "Închide meniul",
     },
     hero: {
       headlineLine1: "Cunoaște fiecare cont",
@@ -606,6 +612,8 @@ export const LANDING_COPY: Record<LandingLocale, LandingCopy> = {
       signIn: "Войти",
       getInTouch: "Связаться с нами",
       languageLabel: "Язык",
+      openMenu: "Открыть меню",
+      closeMenu: "Закрыть меню",
     },
     hero: {
       headlineLine1: "Знайте каждый аккаунт",
