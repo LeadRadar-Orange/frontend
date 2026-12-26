@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router"
 
 import { useListServices } from "@/api/generated/config/config"
 import { useGetPresets } from "@/api/generated/meta/meta"
+import { editorSearchParam } from "@/features/settings/editor-search-param"
 import { PageHeader } from "@/components/common/page-header"
 import { EmptyState, ErrorState } from "@/components/common/states"
 import { Button } from "@/components/ui/button"
@@ -38,18 +39,8 @@ export function ServicesPage() {
     writeStorage(storageKeys.service, id)
     setParams({ service: id })
   }
-  const startCreating = () =>
-    setParams((current) => {
-      const next = new URLSearchParams(current)
-      next.set(NEW_PARAM, "1")
-      return next
-    })
-  const stopCreating = () =>
-    setParams((current) => {
-      const next = new URLSearchParams(current)
-      next.delete(NEW_PARAM)
-      return next
-    })
+  const startCreating = () => setParams(editorSearchParam(NEW_PARAM, "1"))
+  const stopCreating = () => setParams(editorSearchParam(NEW_PARAM, null))
 
   const presetFor = (slug: string) =>
     presets.data?.find((preset) => preset.key === slug)

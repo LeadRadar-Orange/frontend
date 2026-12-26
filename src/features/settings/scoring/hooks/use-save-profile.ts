@@ -6,14 +6,13 @@ import {
   getGetScoringProfileQueryKey,
   usePutScoringProfile,
 } from "@/api/generated/config/config"
-import type { ScoringParams } from "@/api/generated/model"
 import { errorMessage } from "@/api/mutator"
 import { copy } from "@/features/settings/scoring/copy"
 
 /** PUT stores a new immutable version and re-scores every company in the same transaction (CONFIG-API §5.7-5.8). */
 export function useSaveProfile(serviceId: string) {
   const queryClient = useQueryClient()
-  const mutation = usePutScoringProfile({
+  return usePutScoringProfile({
     mutation: {
       // Own toasts: a failed rescore rolls the whole save back, and the copy says so.
       meta: { errorToast: false },
@@ -45,11 +44,4 @@ export function useSaveProfile(serviceId: string) {
       },
     },
   })
-
-  return {
-    // The backend stores params verbatim and fills missing keys from engine defaults, so always send them all.
-    save: (params: ScoringParams) =>
-      mutation.mutate({ id: serviceId, data: { params } }),
-    isPending: mutation.isPending,
-  }
 }

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Link, useParams, useSearchParams } from "react-router"
+import { useParams, useSearchParams } from "react-router"
 
 import { useGetService } from "@/api/generated/config/config"
 import { useListLeads } from "@/api/generated/leads/leads"
-import { EmptyState } from "@/components/common/states"
+import { ServiceNotFound } from "@/features/settings/service-not-found"
+import { editorSearchParam } from "@/features/settings/editor-search-param"
 import { PageHeader } from "@/components/common/page-header"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -57,15 +58,7 @@ function QuestionsScreen({ serviceId }: { serviceId: string }) {
   // Sheets live in the URL for deep links but do not add history entries (like the Prospects detail panel).
   const setParam = useCallback(
     (key: "q" | "suggest", value: string | null) =>
-      setParams(
-        (current) => {
-          const next = new URLSearchParams(current)
-          if (value) next.set(key, value)
-          else next.delete(key)
-          return next
-        },
-        { replace: true }
-      ),
+      setParams(editorSearchParam(key, value), { replace: true }),
     [setParams]
   )
   const closeSheet = useCallback(() => setParam("q", null), [setParam])
@@ -124,28 +117,12 @@ function QuestionsScreen({ serviceId }: { serviceId: string }) {
   const serviceStatus = service.error?.status
   if (serviceStatus === 404 || serviceStatus === 422) {
     return (
-      <>
-        <PageHeader title={copy.title} />
-        <EmptyState
-          title={copy.notFound.title}
-          actions={
-            <Button
-              nativeButton={false}
-              render={
-                <Link
-                  to={
-                    me.data?.role === "admin" ? "/settings/services" : "/leads"
-                  }
-                />
-              }
-            >
-              {me.data?.role === "admin"
-                ? copy.notFound.action
-                : "Back to leads"}
-            </Button>
-          }
-        />
-      </>
+      <ServiceNotFound
+        title={copy.title}
+        message={copy.notFound.title}
+        action={copy.notFound.action}
+        canManage={me.data?.role === "admin"}
+      />
     )
   }
 

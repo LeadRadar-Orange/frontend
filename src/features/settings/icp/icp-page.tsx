@@ -1,11 +1,11 @@
-import { Link, useParams } from "react-router"
+import { useParams } from "react-router"
 
 import { useMe } from "@/hooks/use-session"
 
 import { useGetIcp, useGetService } from "@/api/generated/config/config"
+import { ServiceNotFound } from "@/features/settings/service-not-found"
 import { PageHeader } from "@/components/common/page-header"
-import { EmptyState, ErrorState } from "@/components/common/states"
-import { Button } from "@/components/ui/button"
+import { ErrorState } from "@/components/common/states"
 import { Skeleton } from "@/components/ui/skeleton"
 import { IcpEditor } from "@/features/settings/icp/components/icp-editor"
 import { copy } from "@/features/settings/icp/copy"
@@ -43,28 +43,12 @@ function IcpScreen({ serviceId }: { serviceId: string }) {
 
   if (service.error?.status === 404) {
     return (
-      <>
-        <PageHeader title={copy.title} />
-        <EmptyState
-          title={copy.notFound.title}
-          actions={
-            <Button
-              nativeButton={false}
-              render={
-                <Link
-                  to={
-                    me.data?.role === "admin" ? "/settings/services" : "/leads"
-                  }
-                />
-              }
-            >
-              {me.data?.role === "admin"
-                ? copy.notFound.action
-                : "Back to leads"}
-            </Button>
-          }
-        />
-      </>
+      <ServiceNotFound
+        title={copy.title}
+        message={copy.notFound.title}
+        action={copy.notFound.action}
+        canManage={me.data?.role === "admin"}
+      />
     )
   }
 

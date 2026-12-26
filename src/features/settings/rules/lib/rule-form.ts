@@ -146,16 +146,19 @@ function toCondition(draft: RuleDraft): RuleCondition {
   return { field, op, value: draft.items }
 }
 
-const capValue = (draft: RuleDraft) =>
-  draft.action === "cap" ? draft.cap : null
+function editableFields(draft: RuleDraft) {
+  return {
+    name: draft.name.trim(),
+    condition: toCondition(draft),
+    action: draft.action,
+    cap_value: draft.action === "cap" ? draft.cap : null,
+  }
+}
 
 export function toCreate(draft: RuleDraft): DisqualificationRuleCreate {
   return {
-    name: draft.name.trim(),
+    ...editableFields(draft),
     kind: draft.kind,
-    condition: toCondition(draft),
-    action: draft.action,
-    cap_value: capValue(draft),
     is_active: true,
   }
 }
@@ -166,13 +169,11 @@ export function toUpdate(
   rule: DisqualificationRuleOut
 ): DisqualificationRuleUpdate {
   const update: DisqualificationRuleUpdate = {}
-  const name = draft.name.trim()
+  const { name, condition, action, cap_value } = editableFields(draft)
   if (name !== rule.name) update.name = name
-  const condition = toCondition(draft)
   if (JSON.stringify(condition) !== JSON.stringify(rule.condition))
     update.condition = condition
-  if (draft.action !== rule.action) update.action = draft.action
-  const cap = capValue(draft)
-  if (cap !== rule.cap_value) update.cap_value = cap
+  if (action !== rule.action) update.action = action
+  if (cap_value !== rule.cap_value) update.cap_value = cap_value
   return update
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo } from "react"
-import { Link, useParams, useSearchParams } from "react-router"
+import { useParams, useSearchParams } from "react-router"
 
 import {
   useGetService,
@@ -10,6 +10,8 @@ import type {
   DisqualificationRuleOut,
   SignalQuestionOut,
 } from "@/api/generated/model"
+import { ServiceNotFound } from "@/features/settings/service-not-found"
+import { editorSearchParam } from "@/features/settings/editor-search-param"
 import { PageHeader } from "@/components/common/page-header"
 import { EmptyState, ErrorState } from "@/components/common/states"
 import { Button } from "@/components/ui/button"
@@ -90,15 +92,10 @@ function RulesScreen({ serviceId }: { serviceId: string }) {
 
   const setRule = useCallback(
     (id: string | null) =>
-      setParams(
-        (current) => {
-          const next = new URLSearchParams(current)
-          if (id) next.set("rule", id)
-          else next.delete("rule")
-          return next
-        },
-        { replace: true, preventScrollReset: true }
-      ),
+      setParams(editorSearchParam("rule", id), {
+        replace: true,
+        preventScrollReset: true,
+      }),
     [setParams]
   )
 
@@ -122,20 +119,11 @@ function RulesScreen({ serviceId }: { serviceId: string }) {
 
   if (service.error?.status === 404) {
     return (
-      <>
-        <PageHeader title={copy.title} />
-        <EmptyState
-          title={copy.notFound.title}
-          actions={
-            <Button
-              nativeButton={false}
-              render={<Link to="/settings/services" />}
-            >
-              {copy.notFound.action}
-            </Button>
-          }
-        />
-      </>
+      <ServiceNotFound
+        title={copy.title}
+        message={copy.notFound.title}
+        action={copy.notFound.action}
+      />
     )
   }
 

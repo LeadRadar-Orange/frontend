@@ -72,13 +72,13 @@ export function IcpEditor({
   const { blocker } = useDiscardGuard(isDirty)
   const save = usePutIcp({ mutation: { meta: { errorToast: false } } })
 
-  const onSubmit = form.handleSubmit((values) =>
+  const onSubmit = form.handleSubmit((values) => {
+    const data = toPayload(values)
     save.mutate(
-      { id: serviceId, data: toPayload(values) },
+      { id: serviceId, data },
       {
         onSuccess: (saved) => {
           toast.success(copy.saved(saved.version))
-          // PUT re-scores the service in the same request (config/router.py put_icp).
           void invalidateApi(
             queryClient,
             apiPaths.leads,
@@ -89,15 +89,17 @@ export function IcpEditor({
         },
         onError: (error) => {
           const errors = fieldErrors(error)
-          const mapped = formFields.filter((name) => errors[name])
-          mapped.forEach((name) =>
+          const invalid = formFields.filter((name) => errors[name])
+          if (invalid.length === 0) {
+            toast.error(errorMessage(error))
+            return
+          }
+          for (const name of invalid)
             form.setError(name, { message: errors[name] })
-          )
-          if (!mapped.length) toast.error(errorMessage(error))
         },
       }
     )
-  )
+  })
 
   return (
     <FormProvider {...form}>
