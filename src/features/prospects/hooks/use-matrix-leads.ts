@@ -21,21 +21,21 @@ export function useMatrixLeads(serviceId: string) {
         sort: "priority:desc",
         page_size: MATRIX_PAGE_SIZE,
       }
-      const first = await listLeads({ ...params, page: 1 }, { signal })
+      const loadPage = (page: number) =>
+        listLeads({ ...params, page }, { signal })
+      const first = await loadPage(1)
       const pageCount = Math.min(
         Math.ceil(first.total / MATRIX_PAGE_SIZE),
         MATRIX_MAX_PAGES
       )
-      const rest = await Promise.all(
-        Array.from({ length: Math.max(0, pageCount - 1) }, (_, index) =>
-          listLeads({ ...params, page: index + 2 }, { signal })
-        )
-      )
-      // Rows still being analyzed have no score yet: they have no place on the map.
-      const items = [first, ...rest]
-        .flatMap((page) => page.items)
-        .filter(isScoredLead)
-      return { items, total: first.total }
+      const remaining = []
+      for (let page = 2; page <= pageCount; page++)
+        remaining.push(loadPage(page))
+      const pages = [first, ...(await Promise.all(remaining))]
+      return {
+        items: pages.flatMap((page) => page.items.filter(isScoredLead)),
+        total: first.total,
+      }
     },
     staleTime: 30_000,
   })

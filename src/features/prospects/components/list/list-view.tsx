@@ -1,9 +1,6 @@
-import { keepPreviousData } from "@tanstack/react-query"
 import { BellRingingIcon, PlayIcon } from "@phosphor-icons/react"
-import { useEffect, useMemo } from "react"
 import { Link } from "react-router"
 
-import { useListLeads } from "@/api/generated/leads/leads"
 import { EmptyState, ErrorState } from "@/components/common/states"
 import { StickyActionBar } from "@/components/common/sticky-action-bar"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -31,17 +28,11 @@ import { ProspectsHeader } from "@/features/prospects/components/list/prospects-
 import { SearchBox } from "@/features/prospects/components/list/search-box"
 import { SearchSummary } from "@/features/prospects/components/list/search-summary"
 import { StatusCards } from "@/features/prospects/components/list/status-cards"
-import { useLastRunIds } from "@/features/prospects/hooks/use-last-run-ids"
+import { useRankedLeads } from "@/features/prospects/hooks/use-ranked-leads"
 import { useProspectsParams } from "@/features/prospects/hooks/use-prospects-params"
 import { useReanalyzeAll } from "@/features/prospects/hooks/use-reanalyze-all"
 import { useTierCounts } from "@/features/prospects/hooks/use-tier-counts"
-import {
-  analyzingFirst,
-  hasRefinements,
-  leadFilterParams,
-  PAGE_SIZE,
-  pollInterval,
-} from "@/features/prospects/lib/params"
+import { hasRefinements } from "@/features/prospects/lib/params"
 
 /** The ranked list: who to contact today and why. */
 export function ListView({
@@ -51,70 +42,20 @@ export function ListView({
   serviceId: string
   serviceName: string
 }) {
-  const {
-    filters,
-    filtersRequested,
-    setTier,
-    setSort,
-    setPage,
-    setRun,
-    clearFilters,
-    clearFiltersFlag,
-    setQuery,
-    setCountries,
-    setIndustries,
-    setOnlyNew,
-    setMinPriority,
-    setTrends,
-    setTemperature,
-    setWatched,
-    setFrom,
-  } = useProspectsParams()
+  const url = useProspectsParams()
+  const { filters, setPage } = url
   const industryLabel = useIndustryLabel()
   const counts = useTierCounts(serviceId)
-  const lastRuns = useLastRunIds(filters.from.kind === "last")
-
-  const filterParams = useMemo(
-    () => leadFilterParams(serviceId, filters, lastRuns.ids),
-    [serviceId, filters, lastRuns.ids]
-  )
-  const leads = useListLeads(
-    { ...filterParams, page: filters.page, page_size: PAGE_SIZE },
-    {
-      query: {
-        placeholderData: keepPreviousData,
-        staleTime: 30_000,
-        enabled: !lastRuns.isPending,
-        // Rows still being analyzed refresh the list every 5 s; polling stops once none is left.
-        refetchInterval: (query) => pollInterval(query.state.data?.items),
-      },
-    }
-  )
-  const reanalyze = useReanalyzeAll(serviceId, setRun)
-
+  const { leads, filterParams, pageCount, firstRank, rows, empty } =
+    useRankedLeads(serviceId, filters, setPage)
+  const reanalyze = useReanalyzeAll(serviceId, url.setRun)
   const data = leads.data
-  const pageCount = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1
-  const settled = !!data && !leads.isPlaceholderData
-
-  // A shared link or a shrinking result can point past the last page; land on the last real one.
-  useEffect(() => {
-    if (settled && filters.page > pageCount) setPage(pageCount, true)
-  }, [settled, filters.page, pageCount, setPage])
-
-  const empty = settled && data.total === 0
   const filtered = filters.tier !== null || hasRefinements(filters)
   const actions: FilterActions = {
-    setCountries,
-    setIndustries,
-    setOnlyNew,
-    setWatched,
-    setMinPriority,
-    setTrends,
-    setTemperature,
-    setDisqualified: (only) => setTier(only ? "disqualified" : null),
-    setFrom,
+    ...url,
+    setDisqualified: (only) => url.setTier(only ? "disqualified" : null),
     clearFilters: () =>
-      clearFilters({ includeTier: filters.tier === "disqualified" }),
+      url.clearFilters({ includeTier: filters.tier === "disqualified" }),
   }
   // "Get auto signals for this search" opens the auto-signal editor pre-filled from these filters.
   const alertParams = searchParams({ ...filters, serviceId })
@@ -153,7 +94,7 @@ export function ListView({
         actions={
           <Button
             variant="ghost"
-            onClick={() => clearFilters({ includeTier: true })}
+            onClick={() => url.clearFilters({ includeTier: true })}
           >
             {prospectsCopy.clearFilters}
           </Button>
@@ -162,9 +103,6 @@ export function ListView({
     )
   }
 
-  // Rank by the page the rows came from: while the next page loads, the previous rows stay on screen.
-  const firstRank = data ? (data.page - 1) * data.page_size + 1 : 1
-  const rows = data ? analyzingFirst(data.items) : []
   const changePage = (page: number) => {
     setPage(page)
     window.scrollTo({ top: 0 })
@@ -178,14 +116,18 @@ export function ListView({
         canExport={!!data && data.total > 0}
       />
       <div className="flex flex-col gap-4 px-8 pt-5">
-        <StatusCards tier={filters.tier} counts={counts} onChange={setTier} />
+        <StatusCards
+          tier={filters.tier}
+          counts={counts}
+          onChange={url.setTier}
+        />
         <div className="flex flex-wrap items-center gap-2">
-          <SearchBox value={filters.q} onCommit={setQuery} />
+          <SearchBox value={filters.q} onCommit={url.setQuery} />
           <FiltersPopover
             filters={filters}
             actions={actions}
-            initiallyOpen={filtersRequested}
-            onOpened={clearFiltersFlag}
+            initiallyOpen={url.filtersRequested}
+            onOpened={url.clearFiltersFlag}
           />
           <Tooltip>
             <TooltipTrigger
@@ -213,7 +155,7 @@ export function ListView({
       </div>
       <LeadsTable
         sort={filters.sort}
-        onSortChange={setSort}
+        onSortChange={url.setSort}
         loading={!data}
         refreshing={leads.isPlaceholderData}
         state={state}
